@@ -1,0 +1,6 @@
+{
+  "name": "12 Soldiers",
+  "description": "12 Soldiers Duel (12 Goti) — traditional 5x5 and 9x9 jumping strategy board game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
