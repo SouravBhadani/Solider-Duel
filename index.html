@@ -1,0 +1,2884 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>12 Soldiers Duel · Heritage Strategy Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F4EE;
+      --bg-menu-top: #F3ECE0;
+      --bg-game-top: #F2EBE0;
+      --surface: #FFFFFF;
+      --surface-variant: #EFEAE0;
+      --secondary-container: #F6EFE0;
+      --primary: #7A2820;
+      --primary-dark: #5A1B15;
+      --primary-container: #F5E9E7;
+      --secondary: #9A742E;
+      --outline: #E2D9C8;
+      --on-surface: #1C1917;
+      --on-surface-variant: #6B635B;
+      --emerald: #1F7A4C;
+      --green-dot: #16A34A;
+      --red-fail: #DC2626;
+      --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: var(--bg);
+      transition: background 0.25s ease;
+    }
+
+    .app-shell.screen-menu {
+      background: linear-gradient(180deg, var(--bg-menu-top) 0%, var(--bg) 38%, var(--bg) 100%);
+    }
+
+    .app-shell.screen-game {
+      background: linear-gradient(180deg, var(--bg-game-top) 0%, var(--bg) 38%, var(--bg) 100%);
+    }
+
+    .app-shell.screen-how {
+      background: linear-gradient(180deg, rgba(246, 239, 224, 0.72) 0%, var(--bg) 45%, var(--bg) 100%);
+    }
+
+    .screen {
+      width: 100%;
+      max-width: 560px;
+      padding: 14px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .screen.game-pad {
+      padding: 10px 14px 24px;
+    }
+
+    .hide {
+      display: none !important;
+    }
+
+    /* Typography */
+    .display-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.85rem, 6.5vw, 2.15rem);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+      text-align: center;
+    }
+
+    .headline-small {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.5rem;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .section-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      width: 100%;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7F1E5 100%);
+      border: 1.2px solid #DFD3BE;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .heritage-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--secondary-container);
+      border: 1px solid rgba(154, 116, 46, 0.45);
+      color: var(--secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
+      margin: 4px 0 16px;
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      text-align: center;
+    }
+
+    .preview-wrap {
+      width: 56%;
+      max-width: 206px;
+      aspect-ratio: 1 / 1;
+    }
+
+    .preview-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Gradient Play Button */
+    .btn-gradient {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 999px;
+      border: 1px solid rgba(200, 169, 106, 0.45);
+      background: linear-gradient(180deg, #8E3127 0%, #6A2018 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(90, 27, 21, 0.25);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-gradient:active {
+      transform: scale(0.985);
+    }
+
+    .btn-gradient.compact {
+      max-width: 220px;
+    }
+
+    /* Surface Cards */
+    .setup-card {
+      width: 100%;
+      background: var(--surface);
+      border-radius: 22px;
+      border: 1.2px solid rgba(226, 217, 200, 0.75);
+      box-shadow: 0 3px 10px rgba(28, 25, 23, 0.06);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .row-gap-10 {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .row-gap-8 {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .flex-1 {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Choice Cards */
+    .choice-card {
+      flex: 1;
+      min-width: 0;
+      min-height: 58px;
+      border-radius: 16px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: rgba(239, 234, 224, 0.55);
+      border: 1px solid rgba(226, 217, 200, 0.65);
+      text-align: left;
+      transition: background 0.18s ease, border-color 0.18s ease;
+      font-family: inherit;
+    }
+
+    .choice-card.selected {
+      background: var(--primary-container);
+      border: 2px solid var(--primary);
+    }
+
+    .choice-icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(28, 25, 23, 0.1);
+      color: var(--on-surface);
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .choice-card.selected .choice-icon-badge {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .choice-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .choice-sub {
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* AI Options Box */
+    .ai-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chip-btn {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      background: rgba(239, 234, 224, 0.65);
+      border: 1px solid rgba(226, 217, 200, 0.7);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .chip-btn.selected {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      border-color: transparent;
+    }
+
+    /* Outlined Text Field */
+    .field-wrap {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-bottom: 4px;
+      padding-left: 4px;
+    }
+
+    .outlined-input {
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      border: 1.3px solid var(--outline);
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 0 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .outlined-input:focus {
+      border-color: var(--primary);
+      border-width: 1.8px;
+    }
+
+    /* Goti Gem Pickers */
+    .gem-picker-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gem-picker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .gem-picker-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .gem-picker-selected {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .gem-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .gem-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .gem-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .gem-dot {
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .gem-blocked-overlay {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    /* Board Theme Carousel */
+    .theme-carousel {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 2px 0 6px;
+      width: 100%;
+      scrollbar-width: thin;
+    }
+
+    .theme-card {
+      width: 96px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      padding: 8px;
+      background: var(--surface);
+      border: 1px solid rgba(226, 217, 200, 0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .theme-card.selected {
+      background: var(--secondary-container);
+      border: 2.5px solid var(--secondary);
+    }
+
+    .theme-swatch-frame {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .theme-swatch-board {
+      width: 100%;
+      height: 36px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .theme-swatch-point {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .theme-card-label {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .theme-card.selected .theme-card-label {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Preference Tiles */
+    .pref-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pref-tile {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      background: rgba(239, 234, 224, 0.4);
+      border: 1.2px solid rgba(226, 217, 200, 0.65);
+      font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pref-tile.checked {
+      background: var(--secondary-container);
+      border-color: var(--secondary);
+    }
+
+    .pref-tile-icon {
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .pref-tile.checked .pref-tile-icon {
+      color: var(--primary);
+    }
+
+    .pref-tile-label {
+      flex: 1;
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pref-tile.checked .pref-tile-label {
+      font-weight: 700;
+    }
+
+    .pref-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: rgba(107, 99, 91, 0.3);
+    }
+
+    .pref-tile.checked .pref-indicator {
+      background: var(--green-dot);
+    }
+
+    /* Secondary Outlined Buttons */
+    .btn-outlined {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      border-radius: 999px;
+      border: 1.5px solid var(--outline);
+      background: transparent;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .btn-outlined:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    /* Self-Test Card */
+    .self-test-card {
+      width: 100%;
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1.2px solid var(--outline);
+      padding: 14px;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .test-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--on-surface);
+    }
+
+    /* Game Screen HUD */
+    .hud-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 0;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--on-surface);
+    }
+
+    .icon-btn.primary {
+      color: var(--primary);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .turn-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.8px solid var(--primary);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--on-surface);
+      max-width: 68%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .duel-card {
+      flex: 1;
+      min-width: 0;
+      border-radius: 16px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid rgba(226, 217, 200, 0.7);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .duel-card.active {
+      background: var(--secondary-container);
+      border: 2px solid var(--secondary);
+      box-shadow: 0 4px 10px rgba(154, 116, 46, 0.15);
+    }
+
+    .duel-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .duel-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .duel-status {
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+    }
+
+    .duel-count {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .hint-pill {
+      margin: 8px 0 10px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(239, 234, 224, 0.85);
+      color: var(--on-surface);
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .hint-pill.chain {
+      background: var(--secondary-container);
+      border: 1px solid rgba(154, 116, 46, 0.5);
+      font-weight: 700;
+    }
+
+    /* Interactive Board Box */
+    .board-box {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+      border-radius: 28px;
+      box-shadow: 0 8px 20px rgba(75, 45, 20, 0.22);
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .board-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 28px;
+      cursor: pointer;
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      background: rgba(250, 247, 240, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      backdrop-filter: blur(2px);
+    }
+
+    .trophy-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #B58E2E 0%, #8C691B 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    /* Stats Strip */
+    .stats-card {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1.2px solid rgba(226, 217, 200, 0.7);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-evenly;
+    }
+
+    .stat-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stat-value {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Bottom Action Dock */
+    .dock-row {
+      width: 100%;
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .dock-btn {
+      flex: 1;
+      min-width: 0;
+      min-height: 56px;
+      border-radius: 16px;
+      padding: 8px 4px;
+      background: var(--surface);
+      border: 1.2px solid rgba(226, 217, 200, 0.7);
+      color: var(--on-surface);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .dock-btn.highlighted {
+      background: var(--secondary-container);
+      border-color: var(--secondary);
+      color: var(--primary);
+    }
+
+    .dock-btn:disabled {
+      background: rgba(239, 234, 224, 0.35);
+      color: rgba(28, 25, 23, 0.35);
+      cursor: default;
+    }
+
+    .dock-btn-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* How To Play */
+    .how-header {
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .how-sub {
+      margin: 4px 0 0;
+      font-size: 1rem;
+      color: var(--on-surface-variant);
+    }
+
+    .rule-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .rule-card {
+      width: 100%;
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1.2px solid rgba(226, 217, 200, 0.75);
+      padding: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .rule-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #8E3127 0%, #6A2018 100%);
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rule-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 2px;
+    }
+
+    .rule-body {
+      font-size: 0.9rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    /* Snackbar / Toast */
+    .snackbar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      background: #2C2522;
+      color: #FAF7F0;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      z-index: 50;
+      max-width: min(92vw, 480px);
+      text-align: center;
+    }
+
+    .spacer-16 { height: 16px; }
+    .spacer-14 { height: 14px; }
+    .spacer-12 { height: 12px; }
+    .spacer-24 { height: 24px; }
+  </style>
+</head>
+<body>
+  <div id="appShell" class="app-shell screen-menu">
+    <!-- MENU SCREEN -->
+    <main id="menuScreen" class="screen">
+      <div class="hero-card">
+        <div class="heritage-pill">HERITAGE STRATEGY</div>
+        <h1 class="display-title">12 Soldiers Duel</h1>
+        <p class="hero-sub">Capture by jumping · Outsmart your rival</p>
+        <div class="preview-wrap">
+          <canvas id="previewCanvas" aria-label="Preview of 5 by 5 game board"></canvas>
+        </div>
+      </div>
+
+      <div class="spacer-16"></div>
+
+      <button id="playButton" class="btn-gradient" data-testid="play_button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span>Play Game</span>
+      </button>
+
+      <div class="spacer-14"></div>
+
+      <div class="setup-card">
+        <p class="section-label">Board Size</p>
+        <div class="row-gap-10">
+          <button type="button" id="size5Card" class="choice-card" data-testid="size_5_card">
+            <span class="choice-icon-badge" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 20H4v-4h4v4zm0-6H4v-4h4v4zm0-6H4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4z"/></svg>
+            </span>
+            <span class="flex-1">
+              <div class="choice-title">5 × 5 Classic</div>
+              <div class="choice-sub">12 goti each</div>
+            </span>
+          </button>
+          <button type="button" id="size9Card" class="choice-card" data-testid="size_9_card">
+            <span class="choice-icon-badge" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 20H4v-4h4v4zm0-6H4v-4h4v4zm0-6H4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4z"/></svg>
+            </span>
+            <span class="flex-1">
+              <div class="choice-title">9 × 9 Grand</div>
+              <div class="choice-sub">36 goti each</div>
+            </span>
+          </button>
+        </div>
+
+        <p class="section-label">Game Mode</p>
+        <div class="row-gap-10">
+          <button type="button" id="modeAiCard" class="choice-card" data-testid="mode_ai_card">
+            <span class="choice-icon-badge" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zM7.5 11.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S9.83 13 9 13s-1.5-.67-1.5-1.5zM16 17H8v-2h8v2zm-1-4c-.83 0-1.5-.67-1.5-1.5S14.17 10 15 10s1.5.67 1.5 1.5S15.83 13 15 13z"/></svg>
+            </span>
+            <span class="flex-1">
+              <div class="choice-title">Vs Computer</div>
+              <div class="choice-sub">Smart AI</div>
+            </span>
+          </button>
+          <button type="button" id="modePvpCard" class="choice-card" data-testid="mode_pvp_card">
+            <span class="choice-icon-badge" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            </span>
+            <span class="flex-1">
+              <div class="choice-title">Pass &amp; Play</div>
+              <div class="choice-sub">2 Players</div>
+            </span>
+          </button>
+        </div>
+
+        <div id="aiOptionsBox" class="ai-options">
+          <p class="section-label">Your Side</p>
+          <div class="row-gap-8">
+            <button type="button" id="side0Chip" class="chip-btn" data-testid="side_0_chip">Player 1 (1st)</button>
+            <button type="button" id="side1Chip" class="chip-btn" data-testid="side_1_chip">Player 2 (2nd)</button>
+          </div>
+          <p class="section-label">Computer Level</p>
+          <div class="row-gap-8">
+            <button type="button" id="diffEasyChip" class="chip-btn" data-testid="diff_easy_chip">Easy</button>
+            <button type="button" id="diffMediumChip" class="chip-btn" data-testid="diff_medium_chip">Medium</button>
+            <button type="button" id="diffHighChip" class="chip-btn" data-testid="diff_high_chip">High AI</button>
+          </div>
+        </div>
+
+        <div class="row-gap-10">
+          <div class="field-wrap">
+            <label for="player0NameInput" class="field-label">Player 1 Name</label>
+            <input id="player0NameInput" class="outlined-input" type="text" maxlength="14" data-testid="player0_name_input">
+          </div>
+          <div id="player1NameWrap" class="field-wrap hide">
+            <label for="player1NameInput" class="field-label">Player 2 Name</label>
+            <input id="player1NameInput" class="outlined-input" type="text" maxlength="14" data-testid="player1_name_input">
+          </div>
+        </div>
+
+        <div id="p1ColorPicker" class="gem-picker-block"></div>
+        <div id="p2ColorPicker" class="gem-picker-block"></div>
+
+        <p class="section-label">Board Style</p>
+        <div id="themeCarousel" class="theme-carousel"></div>
+
+        <p class="section-label">Preferences</p>
+        <div class="pref-grid">
+          <div class="row-gap-8">
+            <button type="button" id="soundSwitch" class="pref-tile" data-testid="sound_switch">
+              <span class="pref-tile-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+              </span>
+              <span class="pref-tile-label">Sound</span>
+              <span class="pref-indicator"></span>
+            </button>
+            <button type="button" id="animationsSwitch" class="pref-tile" data-testid="animations_switch">
+              <span class="pref-tile-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg>
+              </span>
+              <span class="pref-tile-label">Animations</span>
+              <span class="pref-indicator"></span>
+            </button>
+          </div>
+          <div class="row-gap-8">
+            <button type="button" id="undoSwitch" class="pref-tile" data-testid="undo_switch">
+              <span class="pref-tile-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+              </span>
+              <span class="pref-tile-label">Allow Undo</span>
+              <span class="pref-indicator"></span>
+            </button>
+            <button type="button" id="hintsSwitch" class="pref-tile" data-testid="hints_switch">
+              <span class="pref-tile-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+              </span>
+              <span class="pref-tile-label">Move Hints</span>
+              <span class="pref-indicator"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer-12"></div>
+
+      <div class="row-gap-10">
+        <button type="button" id="howToPlayButton" class="btn-outlined" data-testid="how_to_play_button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+          <span>How to Play</span>
+        </button>
+        <button type="button" id="runTestsButton" class="btn-outlined" data-testid="run_tests_button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.8 18.4L14 10.67V6.5l1.35-1.69c.26-.33.03-.81-.39-.81H9.04c-.42 0-.65.48-.39.81L10 6.5v4.17L4.2 18.4c-.49.66-.02 1.6.8 1.6h14c.82 0 1.29-.94.8-1.6z"/></svg>
+          <span id="runTestsLabel">Run Self-Test</span>
+        </button>
+      </div>
+
+      <div id="selfTestResults" class="self-test-card hide" data-testid="self_test_results"></div>
+      <div class="spacer-24"></div>
+    </main>
+
+    <!-- GAME SCREEN -->
+    <main id="gameScreen" class="screen game-pad hide">
+      <div class="hud-bar">
+        <button type="button" id="exitButton" class="icon-btn" aria-label="Back to menu" data-testid="exit_button">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+
+        <div id="turnBanner" class="turn-banner">
+          <span id="turnBannerDot"></span>
+          <span id="turnBannerText">Player 1's Turn</span>
+        </div>
+
+        <button type="button" id="pauseButton" class="icon-btn primary" aria-label="Pause" data-testid="pause_button">
+          <svg id="pauseIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          <svg id="resumeIcon" class="hide" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+
+      <div class="row-gap-10">
+        <div id="duelCard0" class="duel-card">
+          <span id="duelDot0"></span>
+          <div class="duel-info">
+            <div id="duelName0" class="duel-name">Player 1</div>
+            <div id="duelStatus0" class="duel-status">Active turn</div>
+          </div>
+          <div id="duelCount0" class="duel-count">12</div>
+        </div>
+        <div id="duelCard1" class="duel-card">
+          <span id="duelDot1"></span>
+          <div class="duel-info">
+            <div id="duelName1" class="duel-name">Computer</div>
+            <div id="duelStatus1" class="duel-status">Waiting</div>
+          </div>
+          <div id="duelCount1" class="duel-count">12</div>
+        </div>
+      </div>
+
+      <div id="hintPill" class="hint-pill">Tap one of your goti to begin your move</div>
+
+      <div class="board-box">
+        <canvas id="gameBoardCanvas" aria-label="12 Soldiers Duel interactive game board" data-testid="game_board_canvas"></canvas>
+
+        <div id="pausedOverlay" class="board-overlay hide">
+          <h2 class="headline-small" style="color: var(--on-surface);">Game Paused</h2>
+          <div class="spacer-16"></div>
+          <button type="button" id="resumeOverlayButton" class="btn-gradient compact" data-testid="resume_overlay_button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <span>Resume Match</span>
+          </button>
+        </div>
+
+        <div id="endOverlay" class="board-overlay hide">
+          <div class="trophy-badge" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+          </div>
+          <h2 id="endHeadline" class="headline-small" style="color: var(--primary);">Player 1 Wins!</h2>
+          <p id="endReason" style="margin: 6px 0 18px; color: var(--on-surface-variant); font-size: 1rem;">All opponent goti captured</p>
+          <button type="button" id="playAgainButton" class="btn-gradient compact" data-testid="play_again_button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            <span>Play Again</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <div class="stat-pill">
+          <div id="statMoves" class="stat-value">0</div>
+          <div class="stat-label">Moves</div>
+        </div>
+        <div class="stat-pill">
+          <div id="statCaptured" class="stat-value">0</div>
+          <div class="stat-label">Captured</div>
+        </div>
+        <div class="stat-pill">
+          <div id="statTime" class="stat-value">00:00</div>
+          <div class="stat-label">Time</div>
+        </div>
+        <div class="stat-pill">
+          <div id="statPoint" class="stat-value">—</div>
+          <div class="stat-label">Point</div>
+        </div>
+      </div>
+
+      <div class="dock-row">
+        <button type="button" id="undoButton" class="dock-btn" data-testid="undo_button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+          <span class="dock-btn-label">Undo</span>
+        </button>
+        <button type="button" id="hintsButton" class="dock-btn" data-testid="hints_button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+          <span id="hintsButtonLabel" class="dock-btn-label">Hints On</span>
+        </button>
+        <button type="button" id="restartButton" class="dock-btn" data-testid="restart_button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          <span class="dock-btn-label">Restart</span>
+        </button>
+        <button type="button" id="newGameButton" class="dock-btn" data-testid="new_game_button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span class="dock-btn-label">Menu</span>
+        </button>
+      </div>
+
+      <div class="spacer-24"></div>
+    </main>
+
+    <!-- HOW TO PLAY SCREEN -->
+    <main id="howToPlayScreen" class="screen hide">
+      <div class="how-header">
+        <h1 class="display-title" style="text-align: left; color: var(--primary);">How to Play</h1>
+        <p class="how-sub">Master 12 Soldiers Duel in under a minute</p>
+      </div>
+
+      <div id="rulesList" class="rule-list"></div>
+
+      <button type="button" id="howBackButton" class="btn-gradient" data-testid="how_back_button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        <span>Back to Menu</span>
+      </button>
+
+      <div class="spacer-24"></div>
+    </main>
+  </div>
+
+  <div id="snackbar" class="snackbar hide" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    // =========================================================================
+    // 1. Models & Palettes (mirrors GameModels.kt)
+    // =========================================================================
+    const GOTI_COLORS = [
+      { id: "red", label: "Crimson", shade: "#5C1212", main: "#A62626", highlight: "#E07A7A" },
+      { id: "blue", label: "Cobalt", shade: "#162954", main: "#294B8E", highlight: "#7E9FE0" },
+      { id: "green", label: "Jade", shade: "#123D28", main: "#236B48", highlight: "#72B592" },
+      { id: "yellow", label: "Ochre", shade: "#7D540E", main: "#C48B23", highlight: "#ECC878" },
+      { id: "orange", label: "Sienna", shade: "#7A320E", main: "#C25923", highlight: "#EB9E6E" },
+      { id: "purple", label: "Plum", shade: "#3B1E57", main: "#643A8C", highlight: "#B48CD6" },
+      { id: "black", label: "Onyx", shade: "#12100F", main: "#292624", highlight: "#6E6965" },
+      { id: "white", label: "Ivory", shade: "#C7BFB0", main: "#F3EDE2", highlight: "#FFFFFF" },
+      { id: "pink", label: "Rose", shade: "#6E243B", main: "#B34B6B", highlight: "#E39BB0" },
+      { id: "golden", label: "Brass", shade: "#6E5212", main: "#B58E2E", highlight: "#EFE0A8" }
+    ];
+
+    function isLightColor(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      const r = ((n >> 16) & 255) / 255;
+      const g = ((n >> 8) & 255) / 255;
+      const b = (n & 255) / 255;
+      return (0.3 * r + 0.59 * g + 0.11 * b) > 0.55;
+    }
+
+    const BOARD_THEMES = [
+      { id: "village", label: "Teakwood", frameTop: "#744926", frameBottom: "#4B2D14", boardCenter: "#E8C99B", boardEdge: "#CF9F64", line: "#4B2D14", point: "#8C582B" },
+      { id: "wood", label: "Walnut", frameTop: "#4B2E19", frameBottom: "#2A170A", boardCenter: "#D1A06B", boardEdge: "#A8743E", line: "#2A170A", point: "#6E431E" },
+      { id: "royal", label: "Royal Plum", frameTop: "#3D1A5B", frameBottom: "#240D38", boardCenter: "#633987", boardEdge: "#462266", line: "#E5C46D", point: "#E5C46D" },
+      { id: "nature", label: "Botanical", frameTop: "#2E5433", frameBottom: "#1B361F", boardCenter: "#B4CF9A", boardEdge: "#8AA870", line: "#1E3E22", point: "#3A6940" },
+      { id: "marble", label: "Carrara", frameTop: "#8A919B", frameBottom: "#626973", boardCenter: "#FAFBFD", boardEdge: "#E2E6EC", line: "#58606B", point: "#9198A3" },
+      { id: "modern", label: "Slate", frameTop: "#2B3442", frameBottom: "#181E28", boardCenter: "#3A4657", boardEdge: "#252E3B", line: "#C9D4E3", point: "#93A5BD" },
+      { id: "festival", label: "Terracotta", frameTop: "#8E2B20", frameBottom: "#5D1911", boardCenter: "#F0CB7B", boardEdge: "#D6A44B", line: "#6A1D14", point: "#B23A2B" },
+      { id: "paper", label: "Parchment", frameTop: "#C5B492", frameBottom: "#A2906C", boardCenter: "#FCF8EE", boardEdge: "#EDE4CE", line: "#4A4030", point: "#6E6049" }
+    ];
+
+    function getThemeById(id) {
+      return BOARD_THEMES.find(t => t.id === id) || BOARD_THEMES[0];
+    }
+
+    const RULES = [
+      ["1", "Goal", "Capture all 12 of your opponent’s goti, or block them so they have no legal move."],
+      ["2", "Setup", "Each player has 12 goti on the 5×5 board, or 36 on the 9×9 board, each in their own colour. Player 1 starts at the top and moves first. Player 2 starts at the bottom. The centre point is empty."],
+      ["3", "Move", "Tap one of your goti. Green dots show where it can go: one step along a line to an empty neighbouring point. Tap a green dot to move."],
+      ["4", "Capture", "If an opponent’s goti is next to yours and the point directly behind it, on the same line, is empty, you can jump over it. Tap the green dot beyond it. The jumped goti is removed."],
+      ["5", "Chain Jumps", "If the same goti can jump again, it must. One turn can capture several goti, but you can’t switch to another goti mid-chain."],
+      ["6", "Lines & Draw", "Move and jump only along the drawn lines (diagonals exist only where drawn). After 180 moves (400 on 9×9) with no winner, the game is a draw."],
+      ["★", "Pro Tips", "Keep your goti together so none can be jumped. Avoid leaving an empty point behind a goti that has an enemy next to it. Look for chain jumps!"]
+    ];
+
+    // =========================================================================
+    // 2. Game Engine & Minimax AI (mirrors GameEngine.kt)
+    // =========================================================================
+    class BoardGraph {
+      constructor(size) {
+        this.size = size;
+        this.totalPoints = size * size;
+        const init = new Array(this.totalPoints).fill(-1);
+        if (size === 5) {
+          for (let i = 0; i < 12; i++) init[i] = 0;
+          for (let i = 13; i < 25; i++) init[i] = 1;
+        } else {
+          for (let i = 0; i < 4 * size; i++) {
+            init[i] = 0;
+            init[this.totalPoints - 1 - i] = 1;
+          }
+        }
+        this.initialBoard = init;
+
+        const dirs = [
+          [0, 1], [1, 0], [0, -1], [-1, 0],
+          [1, 1], [1, -1], [-1, 1], [-1, -1]
+        ];
+        this.adjacency = [];
+        for (let i = 0; i < this.totalPoints; i++) {
+          const r = Math.floor(i / size);
+          const c = i % size;
+          const edges = [];
+          for (const [dr, dc] of dirs) {
+            if (dr !== 0 && dc !== 0 && (r + c) % 2 !== 0) continue;
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
+              edges.push({ to: nr * size + nc, dr, dc });
+            }
+          }
+          this.adjacency.push(edges);
+        }
+      }
+
+      neighbor(from, dr, dc) {
+        const edge = this.adjacency[from].find(e => e.dr === dr && e.dc === dc);
+        return edge ? edge.to : -1;
+      }
+    }
+
+    const GameEngine = {
+      graphs: { 5: new BoardGraph(5), 9: new BoardGraph(9) },
+
+      graph(size) {
+        return this.graphs[size] || new BoardGraph(size);
+      },
+
+      maxMoves(size) {
+        return size === 5 ? 180 : 400;
+      },
+
+      stateKey(state) {
+        let s = "";
+        for (let i = 0; i < state.board.length; i++) {
+          s += state.board[i] < 0 ? "_" : String(state.board[i]);
+        }
+        return s + "|" + state.turn + "|" + state.cont;
+      },
+
+      newState(size) {
+        const g = this.graph(size);
+        return {
+          size,
+          board: g.initialBoard.slice(),
+          turn: 0,
+          captures: 0,
+          moves: 0,
+          cont: -1
+        };
+      },
+
+      generateMoves(state, player = state.turn) {
+        const g = this.graph(state.size);
+        const b = state.board;
+        const forced = (player === state.turn && state.cont >= 0) ? state.cont : -1;
+        const result = [];
+
+        for (let i = 0; i < g.totalPoints; i++) {
+          if (b[i] !== player || (forced >= 0 && i !== forced)) continue;
+          for (const edge of g.adjacency[i]) {
+            const target = b[edge.to];
+            if (target === -1) {
+              if (forced < 0) {
+                result.push({ from: i, to: edge.to, captured: -1 });
+              }
+            } else if (target === 1 - player) {
+              const landing = g.neighbor(edge.to, edge.dr, edge.dc);
+              if (landing >= 0 && b[landing] === -1) {
+                result.push({ from: i, to: landing, captured: edge.to });
+              }
+            }
+          }
+        }
+        return result;
+      },
+
+      applyMove(state, move) {
+        const nextBoard = state.board.slice();
+        nextBoard[move.to] = nextBoard[move.from];
+        nextBoard[move.from] = -1;
+        if (move.captured >= 0) {
+          nextBoard[move.captured] = -1;
+        }
+        const next = {
+          size: state.size,
+          board: nextBoard,
+          turn: 1 - state.turn,
+          captures: state.captures + (move.captured >= 0 ? 1 : 0),
+          moves: state.moves + 1,
+          cont: -1
+        };
+        if (move.captured >= 0) {
+          const chainCandidate = { ...next, turn: state.turn, cont: move.to };
+          if (this.generateMoves(chainCandidate).length > 0) {
+            return chainCandidate;
+          }
+        }
+        return next;
+      },
+
+      checkResult(state) {
+        let count0 = 0;
+        let count1 = 0;
+        for (const cell of state.board) {
+          if (cell === 0) count0++;
+          else if (cell === 1) count1++;
+        }
+        if (count1 === 0) return { winner: 0 };
+        if (count0 === 0) return { winner: 1 };
+        if (this.generateMoves(state).length === 0) return { winner: 1 - state.turn };
+        if (state.moves >= this.maxMoves(state.size)) return { winner: -1 };
+        return null;
+      }
+    };
+
+    const MinimaxAi = {
+      evaluate(state) {
+        let diff = 0;
+        for (const cell of state.board) {
+          if (cell === 0) diff++;
+          else if (cell === 1) diff--;
+        }
+        return 100 * diff +
+          3 * GameEngine.generateMoves(state, 0).length -
+          3 * GameEngine.generateMoves(state, 1).length;
+      },
+
+      minimax(state, depth, alphaInit, betaInit) {
+        const res = GameEngine.checkResult(state);
+        if (res !== null) {
+          if (res.winner === 0) return 10000 + depth;
+          if (res.winner === 1) return -10000 - depth;
+          return 0;
+        }
+        if (depth === 0) return this.evaluate(state);
+
+        const moves = GameEngine.generateMoves(state).slice().sort((a, b) => (b.captured >= 0 ? 1 : 0) - (a.captured >= 0 ? 1 : 0));
+        let alpha = alphaInit;
+        let beta = betaInit;
+
+        if (state.turn === 0) {
+          let best = -Infinity;
+          for (const m of moves) {
+            best = Math.max(best, this.minimax(GameEngine.applyMove(state, m), depth - 1, alpha, beta));
+            alpha = Math.max(alpha, best);
+            if (alpha >= beta) break;
+          }
+          return best;
+        } else {
+          let best = Infinity;
+          for (const m of moves) {
+            best = Math.min(best, this.minimax(GameEngine.applyMove(state, m), depth - 1, alpha, beta));
+            beta = Math.min(beta, best);
+            if (alpha >= beta) break;
+          }
+          return best;
+        }
+      },
+
+      pickMove(state, difficulty, history = []) {
+        const moves = GameEngine.generateMoves(state);
+        if (moves.length === 0) return null;
+
+        const seen = Object.create(null);
+        for (const h of history) {
+          const k = GameEngine.stateKey(h);
+          seen[k] = (seen[k] || 0) + 1;
+        }
+        const repeatPenalty = m => {
+          const nextKey = GameEngine.stateKey(GameEngine.applyMove(state, m));
+          return Math.min(3, seen[nextKey] || 0);
+        };
+
+        if (difficulty === "easy") {
+          const captures = moves.filter(m => m.captured >= 0);
+          if (captures.length > 0 && Math.random() < 0.7) {
+            return captures[Math.floor(Math.random() * captures.length)];
+          }
+          const fresh = moves.filter(m => repeatPenalty(m) === 0);
+          const pool = fresh.length > 0 ? fresh : moves;
+          return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        const depth = difficulty === "medium" ? 2 : (state.size > 5 ? 3 : 5);
+        const noiseScale = difficulty === "medium" ? 3.0 : 0.01;
+
+        let bestMove = null;
+        let bestScore = -Infinity;
+
+        for (const m of moves) {
+          let score = this.minimax(GameEngine.applyMove(state, m), depth - 1, -1e9, 1e9) + Math.random() * noiseScale;
+          if (state.turn === 1) score = -score;
+          score -= 25.0 * repeatPenalty(m);
+          if (bestMove === null || score > bestScore) {
+            bestMove = m;
+            bestScore = score;
+          }
+        }
+        return bestMove;
+      }
+    };
+
+    // =========================================================================
+    // 3. Sound Effects (mirrors SoundEffects.kt)
+    // =========================================================================
+    const SoundEffects = {
+      ctx: null,
+      play(cue, enabled) {
+        if (!enabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = this.ctx || new AudioCtx();
+          if (this.ctx.state === "suspended") this.ctx.resume();
+
+          const patterns = {
+            select: [[520, 0.06, "sine"]],
+            move: [[330, 0.09, "sine"]],
+            capture: [[165, 0.16, "sawtooth"]],
+            win: [[523, 0.11, "sine"], [659, 0.11, "sine"], [784, 0.22, "sine"]],
+            lose: [[300, 0.14, "sine"], [220, 0.26, "sine"]],
+            click: [[440, 0.04, "sine"]]
+          };
+          const tones = patterns[cue] || [];
+          let t = this.ctx.currentTime;
+          for (const [freq, dur, type] of tones) {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.18, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + dur);
+            t += dur;
+          }
+        } catch (_) {}
+      }
+    };
+
+    // =========================================================================
+    // 4. Settings Repository (mirrors SettingsRepository)
+    // =========================================================================
+    const SettingsRepository = {
+      KEY: "sherbakri.v1",
+      defaults() {
+        return {
+          size: 5,
+          mode: "ai",
+          side: 0,
+          diff: "medium",
+          n0: "Player 1",
+          n1: "Player 2",
+          c0: 0,
+          c1: 7,
+          theme: "village",
+          snd: true,
+          anim: true,
+          undo: true,
+          hints: true
+        };
+      },
+      load() {
+        const def = this.defaults();
+        try {
+          const raw = localStorage.getItem(this.KEY);
+          if (!raw) return def;
+          const json = JSON.parse(raw);
+          const size = json.size === 9 ? 9 : 5;
+          const c0 = Number.isInteger(json.c0) ? Math.max(0, Math.min(GOTI_COLORS.length - 1, json.c0)) : 0;
+          let c1 = Number.isInteger(json.c1) ? Math.max(0, Math.min(GOTI_COLORS.length - 1, json.c1)) : 7;
+          if (c1 === c0) c1 = (c0 + 1) % GOTI_COLORS.length;
+          return {
+            size,
+            mode: json.mode === "pvp" ? "pvp" : "ai",
+            side: json.side === 1 ? 1 : 0,
+            diff: ["easy", "medium", "high"].includes(json.diff) ? json.diff : "medium",
+            n0: typeof json.n0 === "string" && json.n0.trim() ? json.n0.slice(0, 14) : "Player 1",
+            n1: typeof json.n1 === "string" && json.n1.trim() ? json.n1.slice(0, 14) : "Player 2",
+            c0,
+            c1,
+            theme: getThemeById(json.theme).id,
+            snd: typeof json.snd === "boolean" ? json.snd : true,
+            anim: typeof json.anim === "boolean" ? json.anim : true,
+            undo: typeof json.undo === "boolean" ? json.undo : true,
+            hints: typeof json.hints === "boolean" ? json.hints : true
+          };
+        } catch (_) {
+          return def;
+        }
+      },
+      save(s) {
+        try {
+          localStorage.setItem(this.KEY, JSON.stringify(s));
+        } catch (_) {}
+      }
+    };
+
+    function displayName(settings, player) {
+      if (settings.mode === "pvp") {
+        if (player === 0) return settings.n0.trim() || "Player 1";
+        return settings.n1.trim() || "Player 2";
+      }
+      return player === settings.side ? (settings.n0.trim() || "Player 1") : "Computer";
+    }
+
+    // =========================================================================
+    // 5. Canvas Renderer (mirrors BoardCanvas.kt)
+    // =========================================================================
+    function createBoardLayout(sidePx, boardSize) {
+      const unit = sidePx / 440;
+      const margin = 50 * unit;
+      const span = 340 * unit;
+      const step = span / (boardSize - 1);
+      const k = ((340 / (boardSize - 1)) / 85) * unit;
+      return {
+        totalPx: sidePx,
+        boardSize,
+        margin,
+        step,
+        scale: k,
+        pieceRadius: 27 * k,
+        pointRadius: 8.5 * k,
+        destRadius: 15 * k,
+        point(index) {
+          const r = Math.floor(index / boardSize);
+          const c = index % boardSize;
+          return { x: margin + c * step, y: margin + r * step };
+        },
+        findNearestPoint(x, y) {
+          const maxDist = step * 0.48;
+          let bestIdx = -1;
+          let bestDist = maxDist;
+          const total = boardSize * boardSize;
+          for (let i = 0; i < total; i++) {
+            const p = this.point(i);
+            const d = Math.hypot(x - p.x, y - p.y);
+            if (d <= bestDist) {
+              bestDist = d;
+              bestIdx = i;
+            }
+          }
+          return bestIdx;
+        }
+      };
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function hexWithAlpha(hex, alpha) {
+      const n = parseInt(hex.slice(1), 16);
+      const r = (n >> 16) & 255;
+      const g = (n >> 8) & 255;
+      const b = n & 255;
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    function drawBoardBase(ctx, sidePx, size, theme) {
+      const u = sidePx / 440;
+      const layout = createBoardLayout(sidePx, size);
+
+      // Drop shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.20)";
+      roundRectPath(ctx, 7 * u, 9 * u, 428 * u, 428 * u, 28 * u);
+      ctx.fill();
+
+      // Frame gradient
+      const frameGrad = ctx.createLinearGradient(5 * u, 5 * u, 435 * u, 435 * u);
+      frameGrad.addColorStop(0, theme.frameTop);
+      frameGrad.addColorStop(1, theme.frameBottom);
+      ctx.fillStyle = frameGrad;
+      roundRectPath(ctx, 5 * u, 5 * u, 430 * u, 430 * u, 28 * u);
+      ctx.fill();
+
+      // Inner board radial gradient
+      const boardGrad = ctx.createRadialGradient(205 * u, 185 * u, 0, 205 * u, 185 * u, 300 * u);
+      boardGrad.addColorStop(0, theme.boardCenter);
+      boardGrad.addColorStop(1, theme.boardEdge);
+      ctx.fillStyle = boardGrad;
+      roundRectPath(ctx, 25 * u, 25 * u, 390 * u, 390 * u, 14 * u);
+      ctx.fill();
+
+      ctx.strokeStyle = theme.line;
+      ctx.lineWidth = 2.6 * u;
+      roundRectPath(ctx, 25 * u, 25 * u, 390 * u, 390 * u, 14 * u);
+      ctx.stroke();
+
+      // Lines
+      const graph = GameEngine.graph(size);
+      ctx.strokeStyle = theme.line;
+      ctx.lineWidth = 3.2 * u;
+      ctx.lineCap = "round";
+      for (let i = 0; i < graph.totalPoints; i++) {
+        const a = layout.point(i);
+        for (const edge of graph.adjacency[i]) {
+          if (edge.to > i) {
+            const b = layout.point(edge.to);
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Intersection points
+      for (let i = 0; i < graph.totalPoints; i++) {
+        const p = layout.point(i);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, layout.pointRadius, 0, Math.PI * 2);
+        ctx.fillStyle = theme.point;
+        ctx.fill();
+        ctx.lineWidth = 2 * layout.scale;
+        ctx.strokeStyle = theme.line;
+        ctx.stroke();
+      }
+
+      return layout;
+    }
+
+    function drawGoti(ctx, cx, cy, radius, gotiColor, selected, alpha) {
+      // Shadow
+      ctx.beginPath();
+      ctx.arc(cx + radius * 0.08, cy + radius * 0.12, radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0, 0, 0, ${0.28 * alpha})`;
+      ctx.fill();
+
+      // Selected halo
+      if (selected) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 1.24, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212, 160, 36, ${0.36 * alpha})`;
+        ctx.fill();
+      }
+
+      // 3D radial body
+      const grad = ctx.createRadialGradient(
+        cx - radius * 0.28,
+        cy - radius * 0.30,
+        0,
+        cx - radius * 0.28,
+        cy - radius * 0.30,
+        radius * 1.35
+      );
+      grad.addColorStop(0.0, hexWithAlpha(gotiColor.highlight, alpha));
+      grad.addColorStop(0.48, hexWithAlpha(gotiColor.main, alpha));
+      grad.addColorStop(1.0, hexWithAlpha(gotiColor.shade, alpha));
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Rim stroke
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = selected ? "#E5B93B" : `rgba(0, 0, 0, ${0.45 * alpha})`;
+      ctx.lineWidth = selected ? radius * 0.18 : radius * 0.09;
+      ctx.stroke();
+
+      // Specular highlight oval
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(
+        cx - radius * 0.15,
+        cy - radius * 0.39,
+        radius * 0.31,
+        radius * 0.17,
+        0,
+        0,
+        Math.PI * 2
+      );
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.32 * alpha})`;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMoveTrail(ctx, trail, layout) {
+      const u = layout.totalPx / 440;
+      const kw = Math.max(0.55, layout.scale / u) * u;
+      const gold = "#FFB300";
+      const red = "#FF2D2D";
+
+      for (const m of trail) {
+        const a = layout.point(m.from);
+        const b = layout.point(m.to);
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 1) continue;
+        const ux = dx / len;
+        const uy = dy / len;
+        const vx = -uy;
+        const vy = ux;
+
+        const tip = { x: b.x - ux * 30 * layout.scale, y: b.y - uy * 30 * layout.scale };
+        const base = { x: tip.x - ux * 18 * layout.scale, y: tip.y - uy * 18 * layout.scale };
+        const start = { x: a.x + ux * 13 * layout.scale, y: a.y + uy * 13 * layout.scale };
+
+        // Dashed origin ring
+        ctx.save();
+        ctx.setLineDash([6 * kw, 5 * kw]);
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, 20 * layout.scale, 0, Math.PI * 2);
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 7 * kw;
+        ctx.stroke();
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 3.5 * kw;
+        ctx.stroke();
+        ctx.restore();
+
+        // Target ring
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 33 * layout.scale, 0, Math.PI * 2);
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 8 * kw;
+        ctx.stroke();
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 4.5 * kw;
+        ctx.stroke();
+
+        // Arrow shaft & head
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        ctx.beginPath();
+        ctx.moveTo(start.x, start.y);
+        ctx.lineTo(base.x, base.y);
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 10 * kw;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(tip.x, tip.y);
+        ctx.lineTo(base.x + vx * 12 * layout.scale, base.y + vy * 12 * layout.scale);
+        ctx.lineTo(base.x - vx * 12 * layout.scale, base.y - vy * 12 * layout.scale);
+        ctx.closePath();
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 5 * kw;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(start.x, start.y);
+        ctx.lineTo(base.x, base.y);
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 5 * kw;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(tip.x, tip.y);
+        ctx.lineTo(base.x + vx * 12 * layout.scale, base.y + vy * 12 * layout.scale);
+        ctx.lineTo(base.x - vx * 12 * layout.scale, base.y - vy * 12 * layout.scale);
+        ctx.closePath();
+        ctx.fillStyle = gold;
+        ctx.fill();
+
+        // Capture X mark
+        if (m.captured >= 0) {
+          const c = layout.point(m.captured);
+          const o = 15 * layout.scale;
+          ctx.beginPath();
+          ctx.moveTo(c.x - o, c.y - o);
+          ctx.lineTo(c.x + o, c.y + o);
+          ctx.moveTo(c.x + o, c.y - o);
+          ctx.lineTo(c.x - o, c.y + o);
+          ctx.strokeStyle = "#000000";
+          ctx.lineWidth = 9.5 * kw;
+          ctx.stroke();
+          ctx.strokeStyle = red;
+          ctx.lineWidth = 5 * kw;
+          ctx.stroke();
+        }
+      }
+    }
+
+    function fastOutSlowIn(t) {
+      // Approximate Material FastOutSlowIn cubic-bezier(0.4, 0, 0.2, 1)
+      return t < 0.5 ? 2.6 * t * t * (1 - 0.35 * t) : 1 - Math.pow(1 - t, 3);
+    }
+
+    function renderPreviewBoard() {
+      const canvas = document.getElementById("previewCanvas");
+      const rect = canvas.getBoundingClientRect();
+      const sizeCss = Math.max(120, Math.round(rect.width || 206));
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = sizeCss * dpr;
+      canvas.height = sizeCss * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, sizeCss, sizeCss);
+
+      const theme = getThemeById(appState.settings.theme);
+      const color0 = GOTI_COLORS[appState.settings.c0];
+      const color1 = GOTI_COLORS[appState.settings.c1];
+      const layout = drawBoardBase(ctx, sizeCss, 5, theme);
+      const initial = GameEngine.newState(5).board;
+      for (let i = 0; i < initial.length; i++) {
+        const v = initial[i];
+        if (v >= 0) {
+          const p = layout.point(i);
+          drawGoti(ctx, p.x, p.y, layout.pieceRadius, v === 0 ? color0 : color1, false, 1);
+        }
+      }
+    }
+
+    function renderGameBoard(nowMs) {
+      const match = appState.match;
+      if (!match) return;
+      const canvas = document.getElementById("gameBoardCanvas");
+      const rect = canvas.getBoundingClientRect();
+      const sizeCss = Math.max(200, Math.round(rect.width || 420));
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== sizeCss * dpr || canvas.height !== sizeCss * dpr) {
+        canvas.width = sizeCss * dpr;
+        canvas.height = sizeCss * dpr;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, sizeCss, sizeCss);
+
+      const s = appState.settings;
+      const theme = getThemeById(s.theme);
+      const color0 = GOTI_COLORS[s.c0];
+      const color1 = GOTI_COLORS[s.c1];
+
+      const layout = drawBoardBase(ctx, sizeCss, match.game.size, theme);
+
+      const animOn = s.anim;
+      const elapsedAnim = nowMs - match.animStartMs;
+      const rawMoveT = animOn && match.lastMoveFrom >= 0 ? Math.min(1, Math.max(0, elapsedAnim / 360)) : 1;
+      const rawBurstT = animOn && match.capturedIndex >= 0 ? Math.min(1, Math.max(0, elapsedAnim / 550)) : 1;
+      const moveProgress = fastOutSlowIn(rawMoveT);
+      const burstProgress = fastOutSlowIn(rawBurstT);
+
+      // Pulsing destination hints
+      if (s.hints && match.destinations.length > 0) {
+        const phase = (nowMs % 1400) / 700;
+        const triangle = phase <= 1 ? phase : 2 - phase;
+        const destAlpha = animOn ? (1 - 0.58 * triangle) : 1;
+        for (const dest of match.destinations) {
+          const p = layout.point(dest);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, layout.destRadius * 1.45, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(16, 185, 129, ${0.24 * destAlpha})`;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, layout.destRadius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(31, 122, 76, ${destAlpha})`;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, layout.destRadius * 0.42, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(236, 253, 245, ${0.9 * destAlpha})`;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, layout.destRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(6, 78, 59, ${destAlpha})`;
+          ctx.lineWidth = 2.4 * layout.scale;
+          ctx.stroke();
+        }
+      }
+
+      // Captured ghost fade
+      if (animOn && match.capturedIndex >= 0 && burstProgress < 1) {
+        const cp = layout.point(match.capturedIndex);
+        const ghostColor = match.capturedPlayer === 0 ? color0 : color1;
+        drawGoti(ctx, cp.x, cp.y, layout.pieceRadius, ghostColor, false, Math.max(0, 1 - burstProgress));
+      }
+
+      // Pieces
+      for (let i = 0; i < match.game.board.length; i++) {
+        const occupant = match.game.board[i];
+        if (occupant < 0) continue;
+        let pt = layout.point(i);
+        if (animOn && i === match.lastMoveTo && match.lastMoveFrom >= 0 && moveProgress < 1) {
+          const fromPt = layout.point(match.lastMoveFrom);
+          pt = {
+            x: fromPt.x + (pt.x - fromPt.x) * moveProgress,
+            y: fromPt.y + (pt.y - fromPt.y) * moveProgress
+          };
+        }
+        drawGoti(
+          ctx,
+          pt.x,
+          pt.y,
+          layout.pieceRadius,
+          occupant === 0 ? color0 : color1,
+          i === match.selected,
+          1
+        );
+      }
+
+      // Move trail arrows
+      if (match.moveTrail.length > 0) {
+        drawMoveTrail(ctx, match.moveTrail, layout);
+      }
+
+      // Capture burst ring
+      if (animOn && match.capturedIndex >= 0 && burstProgress < 1) {
+        const cp = layout.point(match.capturedIndex);
+        const burstRadius = (10 + 38 * burstProgress) * layout.scale;
+        ctx.beginPath();
+        ctx.arc(cp.x, cp.y, burstRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 61, 46, ${Math.max(0, 1 - burstProgress)})`;
+        ctx.lineWidth = 5.5 * layout.scale;
+        ctx.stroke();
+      }
+    }
+
+    // =========================================================================
+    // 6. ViewModel / App Controller (mirrors GameViewModel.kt)
+    // =========================================================================
+    const appState = {
+      destination: "MENU",
+      settings: SettingsRepository.load(),
+      match: null,
+      testResults: null,
+      isRunningTests: false
+    };
+
+    let timerHandle = null;
+    let aiHandle = null;
+    let toastHandle = null;
+    let rafHandle = null;
+
+    function showToast(message) {
+      const el = document.getElementById("snackbar");
+      el.textContent = message;
+      el.classList.remove("hide");
+      clearTimeout(toastHandle);
+      toastHandle = setTimeout(() => el.classList.add("hide"), 2200);
+    }
+
+    function updateSettings(transform) {
+      const updated = transform({ ...appState.settings });
+      if (updated.c0 === updated.c1) {
+        showToast("Both players need different colours");
+        return false;
+      }
+      appState.settings = updated;
+      SettingsRepository.save(updated);
+      renderUI();
+      return true;
+    }
+
+    function cancelJobs() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+      if (aiHandle) {
+        clearTimeout(aiHandle);
+        aiHandle = null;
+      }
+    }
+
+    function startGame() {
+      SoundEffects.play("click", appState.settings.snd);
+      cancelJobs();
+      const size = appState.settings.size;
+      appState.destination = "GAME";
+      appState.match = {
+        game: GameEngine.newState(size),
+        selected: null,
+        destinations: [],
+        history: [],
+        result: null,
+        paused: false,
+        elapsedSeconds: 0,
+        moveTrail: [],
+        trailPlayer: -1,
+        lastMoveFrom: -1,
+        lastMoveTo: -1,
+        capturedIndex: -1,
+        capturedPlayer: -1,
+        isAiThinking: false,
+        moveSeq: 0,
+        animStartMs: 0
+      };
+      startTimer();
+      renderUI();
+      window.scrollTo(0, 0);
+      scheduleAiIfNeeded();
+    }
+
+    function restartGame() {
+      startGame();
+    }
+
+    function leaveGame() {
+      SoundEffects.play("click", appState.settings.snd);
+      cancelJobs();
+      appState.destination = "MENU";
+      appState.match = null;
+      renderUI();
+      window.scrollTo(0, 0);
+    }
+
+    function openHowToPlay() {
+      SoundEffects.play("click", appState.settings.snd);
+      appState.destination = "HOW_TO_PLAY";
+      renderUI();
+      window.scrollTo(0, 0);
+    }
+
+    function closeHowToPlay() {
+      SoundEffects.play("click", appState.settings.snd);
+      appState.destination = "MENU";
+      renderUI();
+      window.scrollTo(0, 0);
+    }
+
+    function togglePause() {
+      const m = appState.match;
+      if (!m || m.result !== null) return;
+      SoundEffects.play("click", appState.settings.snd);
+      m.paused = !m.paused;
+      renderUI();
+      if (!m.paused) scheduleAiIfNeeded();
+    }
+
+    function toggleHints() {
+      appState.settings = { ...appState.settings, hints: !appState.settings.hints };
+      SettingsRepository.save(appState.settings);
+      renderUI();
+    }
+
+    function undo() {
+      const s = appState.settings;
+      const m = appState.match;
+      if (!m || !s.undo || m.history.length === 0) return;
+
+      SoundEffects.play("click", s.snd);
+      if (aiHandle) {
+        clearTimeout(aiHandle);
+        aiHandle = null;
+      }
+
+      const stack = m.history.slice();
+      let restored = stack.pop();
+      while (s.mode === "ai" && restored.turn !== s.side && stack.length > 0) {
+        restored = stack.pop();
+      }
+
+      const sel = restored.cont >= 0 ? restored.cont : null;
+      const dests = sel !== null ? GameEngine.generateMoves(restored).map(mv => mv.to) : [];
+
+      appState.match = {
+        ...m,
+        game: restored,
+        selected: sel,
+        destinations: dests,
+        history: stack,
+        result: null,
+        moveTrail: [],
+        trailPlayer: -1,
+        lastMoveFrom: -1,
+        lastMoveTo: -1,
+        capturedIndex: -1,
+        capturedPlayer: -1,
+        isAiThinking: false
+      };
+      renderUI();
+      scheduleAiIfNeeded();
+    }
+
+    function executeMove(move) {
+      const s = appState.settings;
+      const m = appState.match;
+      if (!m) return;
+
+      const mover = m.game.turn;
+      const nextTrail = m.trailPlayer === mover ? m.moveTrail.concat([move]) : [move];
+      const nextGame = GameEngine.applyMove(m.game, move);
+      const nextHistory = m.history.concat([m.game]);
+      const nextSel = nextGame.cont >= 0 ? nextGame.cont : null;
+      const nextDests = nextSel !== null ? GameEngine.generateMoves(nextGame).map(mv => mv.to) : [];
+      const result = GameEngine.checkResult(nextGame);
+
+      SoundEffects.play(move.captured >= 0 ? "capture" : "move", s.snd);
+      if (result !== null) {
+        const humanWon = result.winner >= 0 && (s.mode === "pvp" || result.winner === s.side);
+        SoundEffects.play(result.winner < 0 || humanWon ? "win" : "lose", s.snd);
+      }
+
+      appState.match = {
+        ...m,
+        game: nextGame,
+        selected: nextSel,
+        destinations: nextDests,
+        history: nextHistory,
+        result,
+        moveTrail: nextTrail,
+        trailPlayer: mover,
+        lastMoveFrom: move.from,
+        lastMoveTo: move.to,
+        capturedIndex: move.captured,
+        capturedPlayer: move.captured >= 0 ? 1 - mover : -1,
+        isAiThinking: false,
+        moveSeq: m.moveSeq + 1,
+        animStartMs: performance.now()
+      };
+      renderUI();
+      scheduleAiIfNeeded();
+    }
+
+    function onPointTapped(index) {
+      const s = appState.settings;
+      const m = appState.match;
+      if (!m || m.result !== null || m.paused) return;
+      const isHumanTurn = s.mode === "pvp" || m.game.turn === s.side;
+      if (!isHumanTurn) return;
+
+      if (m.selected !== null) {
+        const move = GameEngine.generateMoves(m.game).find(mv => mv.from === m.selected && mv.to === index);
+        if (move) {
+          executeMove(move);
+          return;
+        }
+      }
+
+      if (m.game.cont >= 0) {
+        showToast("Keep jumping with the same goti");
+        return;
+      }
+
+      if (m.game.board[index] === m.game.turn) {
+        const dests = GameEngine.generateMoves(m.game).filter(mv => mv.from === index).map(mv => mv.to);
+        SoundEffects.play("select", s.snd);
+        appState.match = { ...m, selected: index, destinations: dests };
+        renderUI();
+      } else {
+        if (m.selected !== null) {
+          showToast("Illegal move");
+        }
+        appState.match = { ...m, selected: null, destinations: [] };
+        renderUI();
+      }
+    }
+
+    function scheduleAiIfNeeded() {
+      const s = appState.settings;
+      const m = appState.match;
+      if (!m || m.result !== null || s.mode !== "ai" || m.game.turn === s.side) return;
+
+      if (aiHandle) clearTimeout(aiHandle);
+      m.isAiThinking = true;
+      renderGameHud();
+
+      const seqAtSchedule = m.moveSeq;
+      const runAi = () => {
+        const latest = appState.match;
+        if (!latest || latest.result !== null || latest.moveSeq !== seqAtSchedule) return;
+        if (latest.paused) {
+          aiHandle = setTimeout(runAi, 250);
+          return;
+        }
+        if (appState.settings.mode !== "ai" || latest.game.turn === appState.settings.side) return;
+        const move = MinimaxAi.pickMove(latest.game, appState.settings.diff, latest.history);
+        if (move) {
+          executeMove(move);
+        } else {
+          latest.isAiThinking = false;
+          renderGameHud();
+        }
+      };
+      aiHandle = setTimeout(runAi, 650);
+    }
+
+    function startTimer() {
+      if (timerHandle) clearInterval(timerHandle);
+      timerHandle = setInterval(() => {
+        const m = appState.match;
+        if (!m || m.paused || m.result !== null) return;
+        m.elapsedSeconds += 1;
+        const mm = String(Math.floor(m.elapsedSeconds / 60)).padStart(2, "0");
+        const ss = String(m.elapsedSeconds % 60).padStart(2, "0");
+        document.getElementById("statTime").textContent = `${mm}:${ss}`;
+      }, 1000);
+    }
+
+    // =========================================================================
+    // 7. UI Rendering Helpers
+    // =========================================================================
+    function makeGemDotHtml(color, sizePx, selected) {
+      const borderWidth = selected ? 2.5 : 1.2;
+      const borderColor = selected ? "#B58E2E" : "rgba(0,0,0,0.25)";
+      const checkColor = isLightColor(color.main) ? "#1F1209" : "#FFFFFF";
+      const iconPx = Math.round(sizePx * 0.55);
+      const checkSvg = selected
+        ? `<svg width="${iconPx}" height="${iconPx}" viewBox="0 0 24 24" fill="${checkColor}" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`
+        : "";
+      return `<span class="gem-dot" style="width:${sizePx}px;height:${sizePx}px;background:radial-gradient(circle,${color.highlight} 0%,${color.main} 50%,${color.shade} 100%);border:${borderWidth}px solid ${borderColor};">${checkSvg}</span>`;
+    }
+
+    function renderGemPicker(containerId, label, selectedIdx, blockedIdx, testTagPrefix, onSelect) {
+      const container = document.getElementById(containerId);
+      const selectedColor = GOTI_COLORS[selectedIdx];
+      let html = `
+        <div class="gem-picker-header">
+          <span class="gem-picker-title">${label}</span>
+          <span class="gem-picker-selected">${makeGemDotHtml(selectedColor, 14, false)}<span>${selectedColor.label}</span></span>
+        </div>
+        <div class="gem-row">
+      `;
+      GOTI_COLORS.forEach((gem, idx) => {
+        const isSel = idx === selectedIdx;
+        const isBlk = idx === blockedIdx;
+        html += `
+          <button type="button" class="gem-btn" data-idx="${idx}" data-testid="${testTagPrefix}_${gem.id}" aria-label="${label} ${gem.label}" ${isBlk ? "disabled" : ""}>
+            ${makeGemDotHtml(gem, isSel ? 28 : 24, isSel)}
+            ${isBlk ? '<span class="gem-blocked-overlay"></span>' : ""}
+          </button>
+        `;
+      });
+      html += `</div>`;
+      container.innerHTML = html;
+      container.querySelectorAll(".gem-btn").forEach(btn => {
+        btn.addEventListener("click", () => onSelect(Number(btn.dataset.idx)));
+      });
+    }
+
+    function renderThemeCarousel() {
+      const carousel = document.getElementById("themeCarousel");
+      const current = appState.settings.theme;
+      carousel.innerHTML = BOARD_THEMES.map(t => {
+        const isSel = t.id === current;
+        return `
+          <button type="button" class="theme-card ${isSel ? "selected" : ""}" data-theme="${t.id}" data-testid="theme_card_${t.id}">
+            <div class="theme-swatch-frame" style="background:linear-gradient(135deg,${t.frameTop},${t.frameBottom});">
+              <div class="theme-swatch-board" style="background:radial-gradient(circle,${t.boardCenter},${t.boardEdge});border:1.5px solid ${t.line};">
+                <div class="theme-swatch-point" style="background:${t.point};border:1px solid ${t.line};"></div>
+              </div>
+            </div>
+            <div class="theme-card-label">${t.label}</div>
+          </button>
+        `;
+      }).join("");
+      carousel.querySelectorAll(".theme-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const id = card.dataset.theme;
+          updateSettings(s => ({ ...s, theme: id }));
+        });
+      });
+    }
+
+    function renderMenu() {
+      const s = appState.settings;
+      document.getElementById("size5Card").classList.toggle("selected", s.size === 5);
+      document.getElementById("size9Card").classList.toggle("selected", s.size === 9);
+      document.getElementById("modeAiCard").classList.toggle("selected", s.mode === "ai");
+      document.getElementById("modePvpCard").classList.toggle("selected", s.mode === "pvp");
+
+      document.getElementById("aiOptionsBox").classList.toggle("hide", s.mode !== "ai");
+      document.getElementById("side0Chip").classList.toggle("selected", s.side === 0);
+      document.getElementById("side1Chip").classList.toggle("selected", s.side === 1);
+      document.getElementById("diffEasyChip").classList.toggle("selected", s.diff === "easy");
+      document.getElementById("diffMediumChip").classList.toggle("selected", s.diff === "medium");
+      document.getElementById("diffHighChip").classList.toggle("selected", s.diff === "high");
+
+      const p0Input = document.getElementById("player0NameInput");
+      const p1Input = document.getElementById("player1NameInput");
+      if (document.activeElement !== p0Input) p0Input.value = s.n0;
+      if (document.activeElement !== p1Input) p1Input.value = s.n1;
+      document.getElementById("player1NameWrap").classList.toggle("hide", s.mode !== "pvp");
+
+      renderGemPicker("p1ColorPicker", "Player 1 Goti Colour", s.c0, s.c1, "p1_color", idx => {
+        updateSettings(curr => ({ ...curr, c0: idx }));
+      });
+      renderGemPicker("p2ColorPicker", "Player 2 Goti Colour", s.c1, s.c0, "p2_color", idx => {
+        updateSettings(curr => ({ ...curr, c1: idx }));
+      });
+
+      renderThemeCarousel();
+
+      document.getElementById("soundSwitch").classList.toggle("checked", s.snd);
+      document.getElementById("animationsSwitch").classList.toggle("checked", s.anim);
+      document.getElementById("undoSwitch").classList.toggle("checked", s.undo);
+      document.getElementById("hintsSwitch").classList.toggle("checked", s.hints);
+
+      document.getElementById("runTestsButton").disabled = appState.isRunningTests;
+      document.getElementById("runTestsLabel").textContent = appState.isRunningTests ? "Testing…" : "Run Self-Test";
+
+      const testCard = document.getElementById("selfTestResults");
+      if (appState.testResults) {
+        const passed = appState.testResults.filter(r => r.passed).length;
+        testCard.classList.remove("hide");
+        testCard.innerHTML =
+          `<p class="section-label">Self-test: ${passed} / ${appState.testResults.length} passed</p>` +
+          appState.testResults.map(r => `
+            <div class="test-row">
+              ${r.passed
+                ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="#16A34A" aria-label="Passed"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>'
+                : '<svg width="16" height="16" viewBox="0 0 24 24" fill="#DC2626" aria-label="Failed"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>'
+              }
+              <span>${r.name}</span>
+            </div>
+          `).join("");
+      } else {
+        testCard.classList.add("hide");
+      }
+
+      requestAnimationFrame(renderPreviewBoard);
+    }
+
+    function renderGameHud() {
+      const m = appState.match;
+      const s = appState.settings;
+      if (!m) return;
+
+      const isOver = m.result !== null;
+      const isHumanTurn = s.mode === "pvp" || m.game.turn === s.side;
+      const count0 = m.game.board.filter(x => x === 0).length;
+      const count1 = m.game.board.filter(x => x === 1).length;
+      const mm = String(Math.floor(m.elapsedSeconds / 60)).padStart(2, "0");
+      const ss = String(m.elapsedSeconds % 60).padStart(2, "0");
+      const selectedCoord = m.selected !== null
+        ? `${Math.floor(m.selected / m.game.size) + 1},${(m.selected % m.game.size) + 1}`
+        : "—";
+
+      const activeColor = m.result && m.result.winner === 0 ? GOTI_COLORS[s.c0]
+        : m.result && m.result.winner === 1 ? GOTI_COLORS[s.c1]
+        : m.game.turn === 0 ? GOTI_COLORS[s.c0]
+        : GOTI_COLORS[s.c1];
+
+      const banner = document.getElementById("turnBanner");
+      banner.style.borderColor = hexWithAlpha(activeColor.main, 0.85);
+      const bannerDot = document.getElementById("turnBannerDot");
+      bannerDot.innerHTML = (m.result && m.result.winner === -1) ? "" : makeGemDotHtml(activeColor, 18, false);
+      document.getElementById("turnBannerText").textContent = m.result === null
+        ? `${displayName(s, m.game.turn)}'s Turn`
+        : (m.result.winner < 0 ? "Draw" : `${displayName(s, m.result.winner)} Wins!`);
+
+      const pauseBtn = document.getElementById("pauseButton");
+      pauseBtn.disabled = isOver;
+      pauseBtn.setAttribute("aria-label", m.paused ? "Resume" : "Pause");
+      document.getElementById("pauseIcon").classList.toggle("hide", m.paused);
+      document.getElementById("resumeIcon").classList.toggle("hide", !m.paused);
+
+      // Duel cards
+      const active0 = !isOver && m.game.turn === 0;
+      const active1 = !isOver && m.game.turn === 1;
+      document.getElementById("duelCard0").classList.toggle("active", active0);
+      document.getElementById("duelCard1").classList.toggle("active", active1);
+      document.getElementById("duelDot0").innerHTML = makeGemDotHtml(GOTI_COLORS[s.c0], 24, active0);
+      document.getElementById("duelDot1").innerHTML = makeGemDotHtml(GOTI_COLORS[s.c1], 24, active1);
+      document.getElementById("duelName0").textContent = displayName(s, 0);
+      document.getElementById("duelName1").textContent = displayName(s, 1);
+      document.getElementById("duelStatus0").textContent = active0 ? "Active turn" : "Waiting";
+      document.getElementById("duelStatus1").textContent = active1 ? "Active turn" : "Waiting";
+      document.getElementById("duelCount0").textContent = String(count0);
+      document.getElementById("duelCount1").textContent = String(count1);
+
+      // Hint pill
+      let hintText = "";
+      if (isOver || m.paused) hintText = "";
+      else if (!isHumanTurn || m.isAiThinking) hintText = "Computer is thinking…";
+      else if (m.game.cont >= 0) hintText = "Chain jump! Keep jumping with the same goti";
+      else if (m.selected !== null) {
+        hintText = s.hints ? "Tap a glowing green dot to move or capture" : "Tap a connected point to move or jump";
+      } else {
+        hintText = "Tap one of your goti to begin your move";
+      }
+      const hintPill = document.getElementById("hintPill");
+      hintPill.textContent = hintText || (m.paused ? "Game paused" : "Match finished");
+      hintPill.classList.toggle("chain", m.game.cont >= 0);
+
+      // Overlays
+      document.getElementById("pausedOverlay").classList.toggle("hide", !(m.paused && !isOver));
+      const endOv = document.getElementById("endOverlay");
+      if (m.result !== null) {
+        endOv.classList.remove("hide");
+        const w = m.result.winner;
+        document.getElementById("endHeadline").textContent = w < 0 ? "Match Draw" : `${displayName(s, w)} Wins!`;
+        const reason = w < 0
+          ? "Draw: move limit reached"
+          : (m.game.board.some(x => x === 1 - w) ? "Opponent has no legal move" : "All opponent goti captured");
+        document.getElementById("endReason").textContent = reason;
+      } else {
+        endOv.classList.add("hide");
+      }
+
+      // Stats
+      document.getElementById("statMoves").textContent = String(m.game.moves);
+      document.getElementById("statCaptured").textContent = String(m.game.captures);
+      document.getElementById("statTime").textContent = `${mm}:${ss}`;
+      document.getElementById("statPoint").textContent = selectedCoord;
+
+      // Action dock
+      const undoBtn = document.getElementById("undoButton");
+      undoBtn.classList.toggle("hide", !s.undo);
+      undoBtn.disabled = m.history.length === 0;
+
+      const hintsBtn = document.getElementById("hintsButton");
+      hintsBtn.classList.toggle("highlighted", s.hints);
+      document.getElementById("hintsButtonLabel").textContent = s.hints ? "Hints On" : "Hints Off";
+    }
+
+    function renderHowToPlay() {
+      const list = document.getElementById("rulesList");
+      if (list.childElementCount === 0) {
+        list.innerHTML = RULES.map(([badge, title, body]) => `
+          <div class="rule-card">
+            <div class="rule-badge">${badge}</div>
+            <div class="flex-1">
+              <h2 class="rule-title">${title}</h2>
+              <p class="rule-body">${body}</p>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function ensureBoardAnimLoop() {
+      if (rafHandle) cancelAnimationFrame(rafHandle);
+      const tick = now => {
+        if (appState.destination !== "GAME" || !appState.match) {
+          rafHandle = null;
+          return;
+        }
+        renderGameBoard(now);
+        const m = appState.match;
+        const animActive = appState.settings.anim && (
+          (m.lastMoveFrom >= 0 && now - m.animStartMs < 600) ||
+          (appState.settings.hints && m.destinations.length > 0)
+        );
+        if (animActive) {
+          rafHandle = requestAnimationFrame(tick);
+        } else {
+          rafHandle = null;
+        }
+      };
+      rafHandle = requestAnimationFrame(tick);
+    }
+
+    function renderUI() {
+      const shell = document.getElementById("appShell");
+      shell.className = "app-shell " + (
+        appState.destination === "GAME" ? "screen-game" :
+        appState.destination === "HOW_TO_PLAY" ? "screen-how" :
+        "screen-menu"
+      );
+
+      document.getElementById("menuScreen").classList.toggle("hide", appState.destination !== "MENU");
+      document.getElementById("gameScreen").classList.toggle("hide", appState.destination !== "GAME");
+      document.getElementById("howToPlayScreen").classList.toggle("hide", appState.destination !== "HOW_TO_PLAY");
+
+      if (appState.destination === "MENU") {
+        renderMenu();
+      } else if (appState.destination === "GAME") {
+        renderGameHud();
+        ensureBoardAnimLoop();
+      } else if (appState.destination === "HOW_TO_PLAY") {
+        renderHowToPlay();
+      }
+    }
+
+    // =========================================================================
+    // 8. Complete Test Suite (mirrors GameEngine.SelfTestRunner + ViewModel + Robolectric tests)
+    // =========================================================================
+    const SelfTestRunner = {
+      runAll() {
+        const results = [];
+        const test = (name, block) => {
+          let ok = false;
+          try {
+            ok = Boolean(block());
+          } catch (_) {
+            ok = false;
+          }
+          results.push({ name, passed: ok });
+        };
+
+        const empty5 = () => new Array(25).fill(-1);
+        const state5 = (board, turn = 0) => ({ size: 5, board, turn, captures: 0, moves: 0, cont: -1 });
+        const g5 = GameEngine.graph(5);
+        const s5Init = GameEngine.newState(5);
+
+        // --- Core 5x5 Rules (SelfTestRunner) ---
+        test("initial: 25 points, 12 Sher, 12 Bakri, centre empty", () =>
+          s5Init.board.length === 25 &&
+          s5Init.board.filter(x => x === 0).length === 12 &&
+          s5Init.board.filter(x => x === 1).length === 12 &&
+          s5Init.board[12] === -1
+        );
+
+        test("adjacency: corner 3, edge 3, centre 8", () =>
+          g5.adjacency[0].length === 3 && g5.adjacency[1].length === 3 && g5.adjacency[12].length === 8
+        );
+
+        test("opening: Player 1 has 4 moves, all into centre", () => {
+          const m = GameEngine.generateMoves(s5Init);
+          return m.length === 4 && m.every(x => x.to === 12);
+        });
+
+        test("Player 2 cannot move onto occupied/disconnected points", () => {
+          const b = empty5();
+          b[0] = 1;
+          b[1] = 1;
+          return GameEngine.generateMoves(state5(b, 1)).filter(m => m.from === 0).every(m => m.to !== 1 && m.to !== 2);
+        });
+
+        test("odd points have no diagonal moves", () => {
+          const b = empty5();
+          b[1] = 0;
+          const dests = GameEngine.generateMoves(state5(b)).map(m => m.to).sort((a, c) => a - c);
+          return dests.join(",") === "0,2,6";
+        });
+
+        test("captures straight, landing empty", () => {
+          const b = empty5();
+          b[0] = 0;
+          b[1] = 1;
+          return GameEngine.generateMoves(state5(b)).some(m => m.from === 0 && m.to === 2 && m.captured === 1);
+        });
+
+        test("diagonal capture along a drawn diagonal", () => {
+          const b = empty5();
+          b[0] = 0;
+          b[6] = 1;
+          return GameEngine.generateMoves(state5(b)).some(m => m.to === 12 && m.captured === 6);
+        });
+
+        test("no capture onto occupied landing or over two pieces", () => {
+          const b = empty5();
+          b[0] = 0;
+          b[1] = 1;
+          b[2] = 1;
+          return GameEngine.generateMoves(state5(b)).every(m => m.captured < 0);
+        });
+
+        test("both sides can capture", () => {
+          const b = empty5();
+          b[0] = 1;
+          b[1] = 0;
+          return GameEngine.generateMoves(state5(b, 1)).some(m => m.from === 0 && m.to === 2 && m.captured === 1);
+        });
+
+        test("apply removes captured piece, no mutation", () => {
+          const b = empty5();
+          b[0] = 0;
+          b[1] = 1;
+          const st = state5(b);
+          const next = GameEngine.applyMove(st, { from: 0, to: 2, captured: 1 });
+          return next.board[1] === -1 && next.board[2] === 0 && next.captures === 1 && st.board[1] === 1 && next.turn === 1;
+        });
+
+        test("multi-jump: same goti keeps the turn, then it passes", () => {
+          const b = empty5();
+          b[0] = 0;
+          b[1] = 1;
+          b[3] = 1;
+          b[24] = 1;
+          const st = GameEngine.applyMove(state5(b), { from: 0, to: 2, captured: 1 });
+          const chain = GameEngine.generateMoves(st);
+          if (!(st.turn === 0 && st.cont === 2 && chain.length === 1 && chain[0].to === 4 && chain[0].captured === 3)) {
+            return false;
+          }
+          const done = GameEngine.applyMove(st, chain[0]);
+          return done.turn === 1 && done.cont === -1 && done.captures === 2;
+        });
+
+        test("no goti left = loss", () => {
+          const b = empty5();
+          b[0] = 0;
+          const res = GameEngine.checkResult(state5(b, 1));
+          return res && res.winner === 0;
+        });
+
+        test("no legal moves = loss", () => {
+          const b = empty5();
+          b[0] = 0;
+          [1, 5, 6, 2, 10, 12].forEach(i => { b[i] = 1; });
+          const res = GameEngine.checkResult(state5(b));
+          return res && res.winner === 1;
+        });
+
+        test("move limit = draw", () => {
+          const st = { ...GameEngine.newState(5), moves: 180 };
+          const res = GameEngine.checkResult(st);
+          return res && res.winner === -1;
+        });
+
+        // --- AI 5x5 Tests ---
+        for (const lvl of ["easy", "medium", "high"]) {
+          for (const side of [0, 1]) {
+            test(`AI ${lvl} plays legal moves as ${side === 0 ? "Player 1" : "Player 2"}`, () => {
+              let st = GameEngine.newState(5);
+              let played = 0;
+              for (let step = 0; step < 10; step++) {
+                if (GameEngine.checkResult(st) !== null) break;
+                const ms = GameEngine.generateMoves(st);
+                const m = st.turn === side ? MinimaxAi.pickMove(st, lvl) : ms[Math.floor(Math.random() * ms.length)];
+                if (!m || !ms.some(x => x.from === m.from && x.to === m.to && x.captured === m.captured)) return false;
+                st = GameEngine.applyMove(st, m);
+                played++;
+              }
+              return played > 0;
+            });
+          }
+        }
+
+        // --- 9x9 Tests ---
+        const g9 = GameEngine.graph(9);
+        const s9Init = GameEngine.newState(9);
+
+        test("9x9: 81 points, 36 goti each, centre empty", () =>
+          s9Init.board.length === 81 &&
+          s9Init.board.filter(x => x === 0).length === 36 &&
+          s9Init.board.filter(x => x === 1).length === 36 &&
+          s9Init.board[40] === -1 &&
+          g9.adjacency[40].length === 8 &&
+          g9.adjacency[0].length === 3
+        );
+
+        test("9x9: opening moves exist, no captures", () => {
+          const ms = GameEngine.generateMoves(s9Init);
+          return ms.length > 0 && ms.every(m => m.captured < 0);
+        });
+
+        test("9x9: capture and chain work", () => {
+          const b = new Array(81).fill(-1);
+          b[0] = 0;
+          b[1] = 1;
+          b[3] = 1;
+          b[80] = 1;
+          const st = GameEngine.applyMove({ size: 9, board: b, turn: 0, captures: 0, moves: 0, cont: -1 }, { from: 0, to: 2, captured: 1 });
+          const nextMoves = GameEngine.generateMoves(st);
+          return st.turn === 0 && st.cont === 2 && nextMoves.length > 0 && nextMoves[0].to === 4;
+        });
+
+        for (const lvl of ["easy", "medium", "high"]) {
+          test(`9x9: AI ${lvl} plays legal moves`, () => {
+            let st = GameEngine.newState(9);
+            let played = 0;
+            for (let step = 0; step < 8; step++) {
+              if (GameEngine.checkResult(st) !== null) break;
+              const ms = GameEngine.generateMoves(st);
+              const m = st.turn === 1 ? MinimaxAi.pickMove(st, lvl) : ms[Math.floor(Math.random() * ms.length)];
+              if (!m || !ms.some(x => x.from === m.from && x.to === m.to && x.captured === m.captured)) return false;
+              st = GameEngine.applyMove(st, m);
+              played++;
+            }
+            return played > 0;
+          });
+        }
+
+        // --- App, Settings & UI CUJ Tests ---
+        test("settings: 10 goti colours and 8 board themes configured", () =>
+          GOTI_COLORS.length === 10 && BOARD_THEMES.length === 8 && RULES.length === 7
+        );
+
+        test("settings: prevents both players sharing the same colour", () => {
+          const saved = { ...appState.settings };
+          const ok = updateSettings(s => ({ ...s, c0: s.c1 }));
+          const restored = appState.settings.c0 === saved.c0;
+          appState.settings = saved;
+          SettingsRepository.save(saved);
+          return ok === false && restored;
+        });
+
+        test("ui: menu, game, and how-to-play screens have required test elements", () =>
+          Boolean(document.getElementById("playButton")) &&
+          Boolean(document.getElementById("gameBoardCanvas")) &&
+          Boolean(document.getElementById("howToPlayScreen")) &&
+          document.title.includes("12 Soldiers Duel")
+        );
+
+        test("cuj: point tap selects piece, highlights destination, executes move, and undoes", () => {
+          const prevState = {
+            destination: appState.destination,
+            settings: { ...appState.settings },
+            match: appState.match
+          };
+          appState.settings = { ...appState.settings, size: 5, mode: "pvp", snd: false, undo: true };
+          appState.destination = "GAME";
+          appState.match = {
+            game: GameEngine.newState(5),
+            selected: null,
+            destinations: [],
+            history: [],
+            result: null,
+            paused: false,
+            elapsedSeconds: 0,
+            moveTrail: [],
+            trailPlayer: -1,
+            lastMoveFrom: -1,
+            lastMoveTo: -1,
+            capturedIndex: -1,
+            capturedPlayer: -1,
+            isAiThinking: false,
+            moveSeq: 0,
+            animStartMs: 0
+          };
+          onPointTapped(7);
+          const selectedOk = appState.match.selected === 7 && appState.match.destinations.includes(12);
+          onPointTapped(12);
+          const movedOk = appState.match.game.board[12] === 0 && appState.match.game.moves === 1 && appState.match.game.turn === 1;
+          undo();
+          const undoOk = appState.match.game.board[12] === -1 && appState.match.game.board[7] === 0 && appState.match.game.moves === 0;
+
+          appState.destination = prevState.destination;
+          appState.settings = prevState.settings;
+          appState.match = prevState.match;
+          SettingsRepository.save(prevState.settings);
+          return selectedOk && movedOk && undoOk;
+        });
+
+        return results;
+      }
+    };
+
+    function runSelfTests() {
+      if (appState.isRunningTests) return;
+      SoundEffects.play("click", appState.settings.snd);
+      appState.isRunningTests = true;
+      renderMenu();
+      setTimeout(() => {
+        appState.testResults = SelfTestRunner.runAll();
+        appState.isRunningTests = false;
+        renderUI();
+      }, 20);
+    }
+
+    // =========================================================================
+    // 9. Event Bindings & Bootstrap
+    // =========================================================================
+    document.getElementById("playButton").addEventListener("click", startGame);
+    document.getElementById("size5Card").addEventListener("click", () => updateSettings(s => ({ ...s, size: 5 })));
+    document.getElementById("size9Card").addEventListener("click", () => updateSettings(s => ({ ...s, size: 9 })));
+    document.getElementById("modeAiCard").addEventListener("click", () => updateSettings(s => ({ ...s, mode: "ai" })));
+    document.getElementById("modePvpCard").addEventListener("click", () => updateSettings(s => ({ ...s, mode: "pvp" })));
+    document.getElementById("side0Chip").addEventListener("click", () => updateSettings(s => ({ ...s, side: 0 })));
+    document.getElementById("side1Chip").addEventListener("click", () => updateSettings(s => ({ ...s, side: 1 })));
+    document.getElementById("diffEasyChip").addEventListener("click", () => updateSettings(s => ({ ...s, diff: "easy" })));
+    document.getElementById("diffMediumChip").addEventListener("click", () => updateSettings(s => ({ ...s, diff: "medium" })));
+    document.getElementById("diffHighChip").addEventListener("click", () => updateSettings(s => ({ ...s, diff: "high" })));
+
+    document.getElementById("player0NameInput").addEventListener("input", e => {
+      const val = e.target.value.slice(0, 14);
+      updateSettings(s => ({ ...s, n0: val }));
+    });
+    document.getElementById("player1NameInput").addEventListener("input", e => {
+      const val = e.target.value.slice(0, 14);
+      updateSettings(s => ({ ...s, n1: val }));
+    });
+
+    document.getElementById("soundSwitch").addEventListener("click", () => updateSettings(s => ({ ...s, snd: !s.snd })));
+    document.getElementById("animationsSwitch").addEventListener("click", () => updateSettings(s => ({ ...s, anim: !s.anim })));
+    document.getElementById("undoSwitch").addEventListener("click", () => updateSettings(s => ({ ...s, undo: !s.undo })));
+    document.getElementById("hintsSwitch").addEventListener("click", () => updateSettings(s => ({ ...s, hints: !s.hints })));
+
+    document.getElementById("howToPlayButton").addEventListener("click", openHowToPlay);
+    document.getElementById("howBackButton").addEventListener("click", closeHowToPlay);
+    document.getElementById("runTestsButton").addEventListener("click", runSelfTests);
+
+    // Game controls
+    document.getElementById("exitButton").addEventListener("click", leaveGame);
+    document.getElementById("newGameButton").addEventListener("click", leaveGame);
+    document.getElementById("pauseButton").addEventListener("click", togglePause);
+    document.getElementById("resumeOverlayButton").addEventListener("click", togglePause);
+    document.getElementById("undoButton").addEventListener("click", undo);
+    document.getElementById("hintsButton").addEventListener("click", toggleHints);
+    document.getElementById("restartButton").addEventListener("click", restartGame);
+    document.getElementById("playAgainButton").addEventListener("click", restartGame);
+
+    document.getElementById("gameBoardCanvas").addEventListener("click", e => {
+      const m = appState.match;
+      if (!m) return;
+      const canvas = e.currentTarget;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const layout = createBoardLayout(rect.width, m.game.size);
+      const hitIndex = layout.findNearestPoint(x, y);
+      if (hitIndex >= 0) {
+        onPointTapped(hitIndex);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (appState.destination === "MENU") renderPreviewBoard();
+      else if (appState.destination === "GAME") renderGameBoard(performance.now());
+    });
+
+    window.addEventListener("keydown", e => {
+      if (e.key === "Escape" && appState.destination !== "MENU") {
+        if (appState.destination === "GAME") leaveGame();
+        else if (appState.destination === "HOW_TO_PLAY") closeHowToPlay();
+      }
+    });
+
+    // Expose engine & test runner on window for external verification/console tests
+    window.SoldiersDuel = {
+      GameEngine,
+      MinimaxAi,
+      SelfTestRunner,
+      SettingsRepository,
+      getState: () => appState
+    };
+
+    renderUI();
+  </script>
+</body>
+</html>
