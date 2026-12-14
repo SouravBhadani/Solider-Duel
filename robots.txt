@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://soldiersduet.games.skyr.space/sitemap.xml
