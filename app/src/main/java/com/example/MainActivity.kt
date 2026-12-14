@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
           modifier = Modifier.fillMaxSize(),
           containerColor = MaterialTheme.colorScheme.background,
           contentWindowInsets = WindowInsets.safeDrawing,
+          bottomBar = { SoldiersBannerAd() },
         ) { innerPadding ->
           Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             GameWebView(modifier = Modifier.fillMaxSize())
