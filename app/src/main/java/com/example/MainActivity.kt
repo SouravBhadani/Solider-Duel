@@ -2,6 +2,12 @@ package com.example
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Context
+import android.view.ViewGroup
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.MobileAds
 import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
@@ -16,6 +22,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -28,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +50,7 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    MobileAds.initialize(this) {}
     setContent {
       SoldiersDuelTheme {
         Scaffold(
@@ -173,5 +183,49 @@ fun GameWebView(modifier: Modifier = Modifier) {
       modifier
         .testTag("game_webview")
         .semantics { contentDescription = boardDescription },
+  )
+}
+
+
+private const val SOLDIERS_TEST_BANNER_ID = "ca-app-pub-3940256099942544/9214589741"
+private const val SOLDIERS_BANNER_ID = "ca-app-pub-8111639853717428/8657471099"
+
+@Composable
+private fun SoldiersBannerAd() {
+  val context = LocalContext.current
+  val configuration = LocalConfiguration.current
+  val lifecycleOwner = LocalLifecycleOwner.current
+  val adWidth = configuration.screenWidthDp
+
+  val adView = remember(context, adWidth) {
+    AdView(context).apply {
+      setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, adWidth))
+      adUnitId = if (BuildConfig.DEBUG) SOLDIERS_TEST_BANNER_ID else SOLDIERS_BANNER_ID
+      layoutParams = ViewGroup.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup.LayoutParams.WRAP_CONTENT,
+      )
+      loadAd(AdRequest.Builder().build())
+    }
+  }
+
+  DisposableEffect(lifecycleOwner, adView) {
+    val observer = LifecycleEventObserver { _, event ->
+      when (event) {
+        Lifecycle.Event.ON_RESUME -> adView.resume()
+        Lifecycle.Event.ON_PAUSE -> adView.pause()
+        else -> Unit
+      }
+    }
+    lifecycleOwner.lifecycle.addObserver(observer)
+    onDispose {
+      lifecycleOwner.lifecycle.removeObserver(observer)
+      adView.destroy()
+    }
+  }
+
+  AndroidView(
+    factory = { adView },
+    modifier = Modifier.fillMaxWidth().wrapContentHeight(),
   )
 }
