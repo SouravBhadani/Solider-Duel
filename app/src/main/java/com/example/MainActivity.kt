@@ -3,6 +3,8 @@ package com.example
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.view.ViewGroup
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -125,7 +127,11 @@ fun GameWebView(modifier: Modifier = Modifier) {
             request: WebResourceRequest?,
           ): Boolean {
             val url = request?.url?.toString().orEmpty()
-            return !url.startsWith("file:///android_asset/")
+            if (url.startsWith("file:///android_asset/")) return false
+            if (url.startsWith("https://games.skyr.space/")) {
+              context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            }
+            return true
           }
         }
       webChromeClient = WebChromeClient()
